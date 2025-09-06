@@ -1,0 +1,28 @@
+let some_identifier0 = 1
+
+~ this is a comment
+call some_func()
+if x > 6,
+  call move()
+  call something_else()
+else if y == 6,
+  call other_move()
+  call other_thing()
+else,
+  call final_thing()
+
+end
+
+for let i = 1 to 4,
+  call print(i)
+end
+
+~ loops through every item in ids
+foreach (let id in ids),
+  call do_something(id)
+end
+
+for (let i = 0; i < 2; inc i),
+  call advanced_function()
+  ~ wow
+end
