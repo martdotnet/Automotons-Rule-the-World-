@@ -4,6 +4,7 @@
 #include <string>
 
 enum TokenType {
+    UNKNOWN,
     // Control Logic
     IF,
     ELSE,
@@ -19,6 +20,7 @@ enum TokenType {
     DEFINE,
     CALL,
     //
+    COLON,
     COMMA,
     END,
     BREAK,
@@ -27,10 +29,14 @@ enum TokenType {
     // Values
     LET,
     IDENTIFIER,
-    LITERAL,
     BRACK_L,
     BRACK_R,
     PERIOD,
+    // Literals
+    LITERAL_NUM,
+    LITERAL_STRING,
+    TRUE,
+    FALSE,
     // Quick Add/Sub
     INC,
     DEC,
@@ -39,7 +45,7 @@ enum TokenType {
     // Boolean Logic
     OR,
     AND,
-    NOT, 
+    NOT,
     IF_EQ,
     IF_NEQ,
     IF_GT,
@@ -60,6 +66,12 @@ enum TokenType {
     // Special
     NEWLINE_CH,
     EOF_CH,
+    SPACE,
+    TAB,
+    QUOTE,
+    APOST,
+    COMMENT,
+    MULTILINE_COMMENT,
 };
 
 struct TokenData {
@@ -107,8 +119,14 @@ struct TokenData {
                 return "LET";
             case TokenType::IDENTIFIER:
                 return "IDENTIFIER";
-            case TokenType::LITERAL:
-                return "LITERAL";
+            case TokenType::LITERAL_NUM:
+                return "LITERAL NUM";
+            case TokenType::LITERAL_STRING:
+                return "LITERAL STRING";
+            case TokenType::TRUE:
+                return "TRUE";
+            case TokenType::FALSE:
+                return "FALSE";
             case TokenType::BRACK_L:
                 return "[";
             case TokenType::BRACK_R:

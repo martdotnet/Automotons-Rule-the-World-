@@ -1,11 +1,12 @@
 #pragma once
 #include "../expression/expression.hpp"
-#include "../statement/statement.hpp"
+#include "../clause/blocks.hpp"
+#include <variant>
 
 namespace gram {
     struct ElseIf : Grammar {
         Expression* expr;
-        std::vector<Statement*> stmts;
+        std::variant<Block*, Line*> stmts;
 
         ElseIf() = delete;
         ElseIf(Arena&, Pipe<TokenData>&);

@@ -4,14 +4,14 @@ gram::ForHeaderC::ForHeaderC(std::variant<StmtInit*, StmtLet*> init, Arena& aren
                              Pipe<TokenData>& tokens)
     : init(init) {
     tokens.assert_token(TokenType::SEMI, "';'");
-    tokens.consume();
+    tokens.consume_real_token();
     expr = Expression::parse_variant(arena, tokens);
     tokens.assert_token(TokenType::SEMI, "';'");
-    tokens.consume();
+    tokens.consume_real_token();
 
     tokens.assert_has_token(
         "Expected increment, decrement, or initialization clause in for header");
-    auto token = tokens.peek().value();
+    auto token = tokens.peek_real_token().value();
     switch (token.type) {
         case TokenType::INC: // StmtInc
             end = arena.alloc<StmtInc>(arena, tokens);

@@ -5,8 +5,8 @@
 namespace gram {
     struct ExpressionCall : Expression {
         Identifier* id;
-        std::vector<Identifier*> args;
+        std::vector<Expression*> args;
 
-        ExpressionCall(Arena&, Pipe<TokenData>&);
+        ExpressionCall(Arena&, Pipe<TokenData>&, Identifier*);
     };
 } // namespace gram

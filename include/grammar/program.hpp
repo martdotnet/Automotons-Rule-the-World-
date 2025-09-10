@@ -8,11 +8,11 @@ namespace gram {
     struct Program : Grammar {
         std::vector<Statement*> stmts;
 
-        inline Program(Arena& arena, Pipe<TokenData>& tokens) {
+        Program(Arena& arena, Pipe<TokenData>& tokens) {
             stmts = Statement::parse_multiple(arena, tokens);
         }
 
-        inline std::string assemble() override {
+        std::string assemble() override {
             throw std::runtime_error("Not implemented : Program");
         }
     };

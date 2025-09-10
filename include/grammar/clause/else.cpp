@@ -1,13 +1,15 @@
 #include "else.hpp"
+#include "blocks.hpp"
 
 gram::Else::Else(Arena& arena, Pipe<TokenData>& tokens) {
     // else (already checked)
-    tokens.consume();
-    // look for comma
-    tokens.assert_token(TokenType::COMMA, "','");
-    tokens.consume();
-    // then statements
-    stmts = Statement::parse_multiple(arena, tokens);
+    tokens.consume_real_token();
+    if (tokens.is_token(TokenType::COMMA)) {
+        stmts = arena.alloc<Line>(arena, tokens);
+    }
+    else if (tokens.is_token(TokenType::COLON)) {
+        stmts = arena.alloc<Block>(arena, tokens);
+    }
 }
 
 std::string gram::Else::assemble() {

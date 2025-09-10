@@ -4,6 +4,11 @@ SeperateStatement -> Statement EndStatement
 EndStatement      -> V_NEWLINE
                    | V_EOF
 
+OptionalBlock     -> : Statement* :: 
+                   | , Statement
+OParen<T>         -> ( T )
+                   | T
+
 Statement         -> LetState
                    | InitState
                    | IfState
@@ -20,13 +25,16 @@ Statement         -> LetState
 LetState          -> V_LET NewID (= Expr | ε)
 InitState         -> ValID = Expr
 
-IfState           -> if Expr, Statement* ElseIfTail end
-ElseIfTail        -> else if Expr, Statement* ElseIfTail
+OptionalIfBlock   -> , Statement ElseIfTail
+                   | : Statement* (ElseIfTail | ::)
+
+IfState           -> if OParen<Expr> OptionalIfBlock
+ElseIfTail        -> else if OParen<Expr> OptionalIfBlock
                    | ElseTail
-ElseTail          -> else, Statement*
+ElseTail          -> else OptionalBlock
                    | ε
 
-ForState          -> for ('(' | ε) ForHeader (')' | ε), Statement* end
+ForState          -> for OParen<ForHeader> OptionalBlock
 ForHeader         -> ForHeaderInit; Expr; ForHeaderEnd
                    | ForHeaderInit to Expr
 ForHeaderInit     -> LetState
@@ -34,21 +42,17 @@ ForHeaderInit     -> LetState
 ForHeaderEnd      -> IncDecState
                    | InitState
 
-ForeachState      -> foreach let NewID in ValID, Statement* end
+ForeachState      -> foreach OParen<let NewID in ValID> OptionalBlock
 
-WhileState        -> while Expr, Statement* end
+WhileState        -> while OParen<Expr> OptionalBlock
 
-DefineState       -> define NewID(Params), Statement* end
+DefineState       -> define NewID(Params) OptionalBlock
 Params            -> NewID ParamsList
                    | ε
 ParamsList        -> , NewID ParamsList
                    | ε
 
-CallState         -> call ValID(ArgsList)
-ArgsList          -> ValID ArgsListTail
-                   | ε
-ArgsListTail      -> , ValID ArgsListTail
-                   | ε
+CallState         -> call CallExpr
 
 ReturnState       -> return Expr
 
@@ -60,13 +64,11 @@ IncDecTail        -> by Expr
 Expr              -> AndExpr ExprTail
 ExprTail          -> OrValue Expr
                    | ε
-AndExpr           -> NotExpr AndExprTail
+AndExpr           -> CompExpr AndExprTail
 AndExprTail       -> AndValue AndExpr
                    | ε
-NotExpr           -> NotValue CompExpr
-                   | CompExpr
 CompExpr          -> AddExpr CompExprTail
-CompExprTail      -> CompValue CompExpr
+CompExprTail      -> CompValue AddExpr
                    | ε
 AddExpr           -> MultExpr AddExprTail
 AddExprTail       -> AddValue AddExpr
@@ -75,9 +77,17 @@ MultExpr          -> FinalValue MultExprTail
 MultExprTail      -> MultValue MultExpr
                    | ε
 FinalValue        -> (Expr)
-                   | ValID
+                   | - Expr
+                   | !Expr
                    | literal
-                   | CallState
+                   | CallExpr
+                   | ValID
+CallExpr          -> ValID(ArgsList)
+ArgsList          -> ValID ArgsListTail
+                   | ε
+ArgsListTail      -> , ValID ArgsListTail
+                   | ε
+
 OrValue           ->  or |  ||
 AndValue          -> and |  &&
 NotValue          -> not |   !
@@ -91,3 +101,4 @@ ValID             -> NewID (ArrayTail | .ValID | ε)
 NewID             -> `ID`
 ArrayTail         -> [Expr] ArrayTail
                    | ε
+```

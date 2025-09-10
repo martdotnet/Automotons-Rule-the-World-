@@ -1,9 +1,9 @@
 #pragma once
 
-#include "grammar/program.hpp"
-#include "grammar/expression/expression.hpp"
+#include "grammar/clause/blocks.hpp"
 #include "grammar/clause/declare.hpp"
-#include <sstream>
+#include "grammar/expression/expression.hpp"
+#include "grammar/program.hpp"
 #include <vector>
 
 using namespace gram;
@@ -13,23 +13,29 @@ class ParseTree {
     Arena arena_;
     Pipe<TokenData> tokens_;
 
-  public:
-    inline ParseTree(std::vector<TokenData> tokens) : tokens_(std::move(tokens)), arena_() {}
-
-    inline Program* analyze_tokens() {
-        return arena_.alloc<Program>(arena_, tokens_);
-    }
-
-    struct StmtVisitor {
-        std::stringstream stmt_str;
-        inline void operator()(Statement* stmt) {
-            stmt_str << print_tree(stmt);
+    struct BlockLineVisitor {
+        std::string operator()(Block* block) {
+            if (block) {
+                return (":\n" + ParseTree::print_tree(block->stmts, true));
+            }
+            return "";
         }
-
-        inline void clear() {
-            stmt_str.clear();
+        std::string operator()(Line* line) {
+            return (", " + ParseTree::print_tree(line->stmt) + '\n');
         }
     };
+    struct StatementVisitor {
+        std::string operator()(Statement* stmt) {
+            return ParseTree::print_tree(stmt);
+        }
+    };
+
+  public:
+    ParseTree(std::vector<TokenData> tokens) : tokens_(std::move(tokens)), arena_() {}
+
+    Program* analyze_tokens() {
+        return arena_.alloc<Program>(arena_, tokens_);
+    }
 
     // printing
     static std::string print_tree(VarDeclare*);
@@ -37,4 +43,5 @@ class ParseTree {
     static std::string print_tree(std::vector<Statement*>, bool = false);
     static std::string print_tree(Statement*);
     static std::string print_tree(Program*);
+    static std::string print_tree(OperatorType);
 };

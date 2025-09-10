@@ -1,10 +1,10 @@
 #pragma once
-#include "../statement/statement.hpp"
-#include <vector>
+#include "blocks.hpp"
+#include <variant>
 
 namespace gram {
     struct Else : Grammar {
-        std::vector<Statement*> stmts;
+        std::variant<Block*, Line*> stmts;
 
         Else(Arena&, Pipe<TokenData>&);
 

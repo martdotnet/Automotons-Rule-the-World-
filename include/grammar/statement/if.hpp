@@ -7,7 +7,7 @@
 namespace gram {
     struct StmtIf : Statement {
         Expression* expr;
-        std::vector<Statement*> stmts;
+        std::variant<Block*, Line*> stmts;
         std::vector<ElseIf*> elifs;
         Else* p_else;
 

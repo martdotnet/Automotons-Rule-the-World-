@@ -10,7 +10,7 @@ namespace gram {
         Expression(OperatorOrder order) : order(order) {}
         Expression() = delete;
 
-        static std::optional<OperatorType> get_operator(Pipe<TokenData>&);
+        static std::optional<OperatorType> get_operator(TokenType);
 
         static Expression* parse_prior(Arena&, Pipe<TokenData>&);
         static Expression* parse_variant(Arena&, Pipe<TokenData>&);

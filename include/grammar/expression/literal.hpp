@@ -7,6 +7,6 @@ namespace gram {
         VarType type;
         std::string value;
 
-        Literal(Pipe<TokenData>&);
+        Literal(Pipe<TokenData>&, VarType type);
     };
 } // namespace gram

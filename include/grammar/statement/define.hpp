@@ -1,13 +1,16 @@
 #pragma once
-#include "statement.hpp"
+#include "../clause/blocks.hpp"
 #include "../clause/declare.hpp"
+#include "statement.hpp"
+#include <variant>
 #include <vector>
+
 
 namespace gram {
     struct StmtDefine : Statement {
         VarDeclare* var;
         std::vector<VarDeclare*> params;
-        std::vector<Statement*> stmts;
+        std::variant<Block*, Line*> stmts;
 
         StmtDefine(Arena&, Pipe<TokenData>&);
     };

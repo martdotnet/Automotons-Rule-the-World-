@@ -14,9 +14,10 @@
 #include "skip.hpp"
 #include "while.hpp"
 
-gram::Statement* gram::Statement::parse_variant(Arena& arena, Pipe<TokenData>& tokens) {
+gram::Statement* gram::Statement::parse_variant(Arena& arena, Pipe<TokenData>& tokens,
+                                                bool consume_nl) {
     Statement* stmt;
-    switch (tokens.peek()->type) {
+    switch (tokens.peek_real_token()->type) {
         case DEFINE:
             stmt = arena.alloc<StmtDefine>(arena, tokens);
             break;
@@ -55,36 +56,39 @@ gram::Statement* gram::Statement::parse_variant(Arena& arena, Pipe<TokenData>& t
             break;
         case IDENTIFIER:
             stmt = arena.alloc<StmtInit>(arena, tokens);
-        case NEWLINE_CH:
-            tokens.consume();
-            return Statement::parse_variant(arena, tokens);
+            break;
         default:
-            tokens.token_error(
-                std::format("Expected statement, but received {}", tokens.peek()->print_type()));
+            tokens.token_error(std::format("Expected statement, but received {}",
+                                           tokens.peek_real_token()->print_type()));
+    }
+    auto next_t = tokens.peek_real_token();
+    auto next_n = tokens.peek();
+
+    // just make sure end of statement has a newline or EOF after
+    if (tokens.peek().has_value()) {
+        tokens.assert_token(TokenType::NEWLINE_CH, "a newline character", false);
+        // we don't need to consume it since peek_real_token() already does that
     }
 
-    if (!tokens.peek().has_value()) {
-        return stmt;
-    }
-
-    tokens.assert_token(TokenType::NEWLINE_CH, "a newline character");
-    tokens.consume();
-    
     return stmt;
 }
 
 std::vector<gram::Statement*> gram::Statement::parse_multiple(Arena& arena,
                                                               Pipe<TokenData>& tokens) {
     std::vector<Statement*> stmts;
-    while (tokens.peek().has_value()) {
-        if (tokens.peek()->type == TokenType::END) {
-            tokens.consume();
+    while (tokens.peek_real_token().has_value()) {
+        if (tokens.peek_real_token()->type == TokenType::END) {
+            tokens.consume_real_token();
             break;
         }
-        if (tokens.peek()->type == TokenType::ELSE) {
+        if (tokens.peek_real_token()->type == TokenType::ELSE) {
             break;
         }
-        stmts.push_back(parse_variant(arena, tokens));
+        auto stmt = parse_variant(arena, tokens);
+        // if null, we just got a newline
+        if (stmt) {
+            stmts.push_back(stmt);
+        }
     }
     return stmts;
 }

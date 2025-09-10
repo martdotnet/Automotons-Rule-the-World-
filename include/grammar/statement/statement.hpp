@@ -8,7 +8,7 @@ namespace gram {
 
         virtual ~Statement() = default;
 
-        static Statement* parse_variant(Arena& arena, Pipe<TokenData>& tokens);
-        static std::vector<Statement*> parse_multiple(Arena& arena, Pipe<TokenData>& tokens);
+        static Statement* parse_variant(Arena&, Pipe<TokenData>&, bool = true);
+        static std::vector<Statement*> parse_multiple(Arena&, Pipe<TokenData>&);
     };
 } // namespace gram

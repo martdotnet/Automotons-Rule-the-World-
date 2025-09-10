@@ -1,8 +1,8 @@
 #include "literal.hpp"
+#include "base.hpp"
 
-gram::Literal::Literal(Pipe<TokenData>& tokens) : Expression(OperatorOrder::PRIOR) {
+gram::Literal::Literal(Pipe<TokenData>& tokens, VarType type)
+    : Expression(OperatorOrder::PRIOR), type(type) {
     // get literal val
-    value = tokens.consume().value.value_or("");
-    // TODO : identify type from literal
-    type = VarType::BOOL;
+    value = tokens.consume_real_token().value.value_or("");
 }

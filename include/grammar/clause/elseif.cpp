@@ -2,16 +2,17 @@
 
 gram::ElseIf::ElseIf(Arena& arena, Pipe<TokenData>& tokens) {
     // else if (already checked)
-    tokens.consume();
-    tokens.consume();
+    tokens.consume_real_token();
+    tokens.consume_real_token();
     // get expression
     expr = Expression::parse_variant(arena, tokens);
-    // look for comma
-    tokens.assert_token(TokenType::COMMA, "','");
-    tokens.consume();
     // then statements
-    stmts = Statement::parse_multiple(arena, tokens);
-    // end is handled by parse_multiple
+    if (tokens.is_token(TokenType::COMMA)) {
+        stmts = arena.alloc<Line>(arena, tokens);
+    }
+    else if (tokens.is_token(TokenType::COLON)) {
+        stmts = arena.alloc<Block>(arena, tokens);
+    }
 }
 
 std::string gram::ElseIf::assemble() {

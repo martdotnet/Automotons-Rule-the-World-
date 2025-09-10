@@ -1,4 +1,4 @@
-#include "tokenizer.hpp"
+#include "tokenizer/tokenizer.hpp"
 #include "syntax/parse.hpp"
 #include <stdexcept>
 

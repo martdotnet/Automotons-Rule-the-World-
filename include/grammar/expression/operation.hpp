@@ -7,11 +7,11 @@ namespace gram {
         OperatorType operation;
         Expression* right;
 
-        inline ExpressionOperation(OperatorType operation, Expression* left, Expression* right)
+        ExpressionOperation(OperatorType operation, Expression* left, Expression* right)
             : Expression(get_operation_order(operation)), operation(operation), left(left),
               right(right) {}
 
-        inline static OperatorOrder get_operation_order(OperatorType op) {
+        static OperatorOrder get_operation_order(OperatorType op) {
             if (op == OperatorType::OR) {
                 return OperatorOrder::OR;
             }
@@ -19,7 +19,7 @@ namespace gram {
                 return OperatorOrder::AND;
             }
             else if (op == OperatorType::NOT) {
-                return OperatorOrder::NOT;
+                return OperatorOrder::PRIOR;
             }
             else if (op >= OperatorType::IF_EQ && op <= OperatorType::IF_LTEQ) {
                 return OperatorOrder::COMP;

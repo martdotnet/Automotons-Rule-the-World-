@@ -1,9 +1,9 @@
 #include "not.hpp"
 
 gram::ExpressionNot::ExpressionNot(Arena& arena, Pipe<TokenData>& tokens)
-    : Expression(OperatorOrder::NOT) {
+    : Expression(OperatorOrder::PRIOR) {
     // not
-    tokens.consume();
-    // parse either another not, (), identifier, or literal
+    tokens.consume_real_token();
+    // parse expr prior
     expr = Expression::parse_prior(arena, tokens);
 }

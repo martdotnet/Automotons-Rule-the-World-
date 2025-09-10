@@ -36,7 +36,7 @@ class Arena {
     Arena& operator=(const Arena&) = delete;
 
     // alloc obj in arena
-    template <typename T, typename... Args> inline T* alloc(Args&&... args) {
+    template <typename T, typename... Args> T* alloc(Args&&... args) {
         // get aligned ptr address
         auto aligned = align_ptr(current_, alignof(T));
 
@@ -58,7 +58,7 @@ class Arena {
         return new (aligned) T(std::forward<Args>(args)...);
     }
 
-    template <typename T, typename... Args> inline T* alloc_arr(size_t elems, Args&&... args) {
+    template <typename T, typename... Args> T* alloc_arr(size_t elems, Args&&... args) {
         // we align
         auto aligned = align_ptr(current_, alignof(T));
         // calc total arr size on arena

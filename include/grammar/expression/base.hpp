@@ -27,13 +27,14 @@ namespace gram {
         PRIOR,
     };
 
-    enum class OperatorOrder {
+    enum class OperatorOrder : int {
         OR,
         AND,
-        NOT,
         COMP,
         ADDITIVE,
         MULTIPLICATIVE,
         PRIOR,
+        // array sizing
+        COUNT,
     };
 } // namespace gram

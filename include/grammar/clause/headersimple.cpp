@@ -4,7 +4,7 @@ gram::ForHeaderSimple::ForHeaderSimple(std::variant<StmtInit*, StmtLet*> init, A
                                        Pipe<TokenData>& tokens)
     : init(init) {
     // to
-    tokens.consume();
+    tokens.consume_real_token();
     // expr
     expr = Expression::parse_variant(arena, tokens);
 }

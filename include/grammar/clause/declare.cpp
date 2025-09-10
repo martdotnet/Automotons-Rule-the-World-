@@ -2,7 +2,7 @@
 
 gram::VarDeclare::VarDeclare(Arena& arena, Pipe<TokenData>& tokens) {
     tokens.assert_token(TokenType::IDENTIFIER, "an indentifier");
-    auto token = tokens.consume();
+    auto token = tokens.consume_real_token();
     name = token.value.value();
 }
 
