@@ -1,19 +1,15 @@
 #pragma once
 #include "./statement/statement.hpp"
-#include "grammar.hpp"
-#include <stdexcept>
-#include <string>
+#include "pipe.hpp"
+#include "tokenizer/tokens.hpp"
+#include "arena.hpp"
 
 namespace gram {
-    struct Program : Grammar {
+    struct Program {
         std::vector<Statement*> stmts;
 
         Program(Arena& arena, Pipe<TokenData>& tokens) {
             stmts = Statement::parse_multiple(arena, tokens);
-        }
-
-        std::string assemble() override {
-            throw std::runtime_error("Not implemented : Program");
         }
     };
 } // namespace gram

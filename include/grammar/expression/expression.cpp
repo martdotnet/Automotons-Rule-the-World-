@@ -1,20 +1,8 @@
 #include "expression.hpp"
-
+#include "all.hpp"
 #include "base.hpp"
-#include "excall.hpp"
-#include "identifier.hpp"
-#include "literal.hpp"
-#include "not.hpp"
-#include "operation.hpp"
-#include "prior.hpp"
-#include "unary.hpp"
 #include <algorithm>
 #include <stdexcept>
-
-std::string gram::Expression::assemble() {
-    // TODO
-    throw std::runtime_error("Not implemented : Expression");
-}
 
 std::optional<gram::OperatorType> gram::Expression::get_operator(TokenType token) {
     const int OP_TOKEN_START = TokenType::OR;
@@ -46,12 +34,12 @@ gram::Expression* gram::Expression::parse_prior(Arena& arena, Pipe<TokenData>& t
 
     switch (token.type) {
         case TokenType::LITERAL_NUM:
-            return arena.alloc<Literal>(tokens, VarType::NUM);
+            return arena.alloc<Literal>(tokens, LiteralType::NUMBER);
         case TokenType::LITERAL_STRING:
-            return arena.alloc<Literal>(tokens, VarType::STRING);
+            return arena.alloc<Literal>(tokens, LiteralType::STRING);
         case TokenType::TRUE:
         case TokenType::FALSE:
-            return arena.alloc<Literal>(tokens, VarType::BOOL);
+            return arena.alloc<Literal>(tokens, LiteralType::BOOL);
         case TokenType::NOT:
             return arena.alloc<ExpressionNot>(arena, tokens);
         case TokenType::PAREN_L:
@@ -66,7 +54,6 @@ gram::Expression* gram::Expression::parse_prior(Arena& arena, Pipe<TokenData>& t
 
 gram::Expression* gram::Expression::parse_variant(Arena& arena, Pipe<TokenData>& tokens) {
     // This is a array of possible jumps when we break out of an array
-    // We use OperatorOrder::COUNT since is it not counted and always the highest order
     Expression* last_of_order[static_cast<int>(OperatorOrder::COUNT)];
     std::fill_n(last_of_order, static_cast<int>(OperatorOrder::COUNT), nullptr);
     int last_order;
@@ -78,7 +65,8 @@ gram::Expression* gram::Expression::parse_variant(Arena& arena, Pipe<TokenData>&
 
     // we call this more than once
     auto append_expr = [&arena, &last_of_order, &last_order](Expression* owner, Expression* prior,
-                                                             OperatorType op, OperatorOrder order) {
+                                                             OperatorType op, OperatorOrder order,
+                                                             Position operation_pos) {
         // if current op is higher prio than last order
         // switch order of operations
         if (order > owner->order) {
@@ -87,9 +75,10 @@ gram::Expression* gram::Expression::parse_variant(Arena& arena, Pipe<TokenData>&
             if (!exop) {
                 throw std::runtime_error("Couldn't modify order of operations");
             }
-            // create intermediary op
-            auto new_expr = arena.alloc<gram::ExpressionOperation>(op, prior, exop->left);
-
+            // create op that switches order of operations
+            auto new_expr =
+                arena.alloc<gram::ExpressionOperation>(op, prior, exop->left, operation_pos);
+            //
             exop->left = new_expr;
             last_order = static_cast<int>(order);
             last_of_order[last_order] = new_expr;
@@ -97,7 +86,7 @@ gram::Expression* gram::Expression::parse_variant(Arena& arena, Pipe<TokenData>&
         // just combine ops
         else {
             // owner order > order
-            auto new_expr = arena.alloc<ExpressionOperation>(op, prior, owner);
+            auto new_expr = arena.alloc<ExpressionOperation>(op, prior, owner, operation_pos);
             last_order = static_cast<int>(order);
             // set all higher orders to nullptr
             std::fill(last_of_order + last_order,
@@ -117,26 +106,25 @@ gram::Expression* gram::Expression::parse_variant(Arena& arena, Pipe<TokenData>&
         if (!op.has_value()) {
             break;
         }
-        tokens.consume_real_token();
+        auto op_token = tokens.consume_real_token();
         // then another prior required after op
         auto cur_prior = parse_prior(arena, tokens);
         auto order = ExpressionOperation::get_operation_order(*op);
 
         // then reduce expressions to operation
         if ((int)order > last_order) {
-            append_expr(last_of_order[last_order], cur_prior, *op, order);
+            append_expr(last_of_order[last_order], cur_prior, *op, order, op_token.pos);
             continue;
         }
         for (int i = (int)order - 1; i >= 0; i--) {
             if (last_of_order[i]) {
                 // if there is an expression of order i
                 // we can switch order of operations
-                append_expr(last_of_order[i], cur_prior, *op, order);
+                append_expr(last_of_order[i], cur_prior, *op, order, op_token.pos);
                 goto start_loop;
             }
         }
-        // last_of_order[last_order] should always have an expr
-        append_expr(last_of_order[last_order], cur_prior, *op, order);
+        append_expr(last_of_order[last_order], cur_prior, *op, order, op_token.pos);
     }
 
     // return lowest order of expr
@@ -147,4 +135,29 @@ gram::Expression* gram::Expression::parse_variant(Arena& arena, Pipe<TokenData>&
     }
     // should never happen but makes compiler happy
     throw std::runtime_error("If this message is shown, something horrible has occurred");
+}
+
+std::string gram::Expression::tostring(Expression* expr) {
+    if (ExpressionOperation* oper = dynamic_cast<ExpressionOperation*>(expr)) {
+        return ExpressionOperation::tostring(oper);
+    }
+    else if (ExpressionNot* not_op = dynamic_cast<ExpressionNot*>(expr)) {
+        return ExpressionNot::tostring(not_op);
+    }
+    else if (ExpressionPrior* prior = dynamic_cast<ExpressionPrior*>(expr)) {
+        return ExpressionPrior::tostring(prior);
+    }
+    else if (Identifier* ident = dynamic_cast<Identifier*>(expr)) {
+        return Identifier::tostring(ident);
+    }
+    else if (Literal* lit = dynamic_cast<Literal*>(expr)) {
+        return Literal::tostring(lit);
+    }
+    else if (ExpressionCall* call = dynamic_cast<ExpressionCall*>(expr)) {
+        return ExpressionCall::tostring(call);
+    }
+    else if (ExpressionUnary* un = dynamic_cast<ExpressionUnary*>(expr)) {
+        return ExpressionUnary::tostring(un);
+    }
+    return "";
 }

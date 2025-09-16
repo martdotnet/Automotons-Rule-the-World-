@@ -4,7 +4,7 @@ SeperateStatement -> Statement EndStatement
 EndStatement      -> V_NEWLINE
                    | V_EOF
 
-OptionalBlock     -> : Statement* :: 
+OptionalBlock     -> : Statement* ::
                    | , Statement
 OParen<T>         -> ( T )
                    | T
@@ -39,6 +39,7 @@ ForHeader         -> ForHeaderInit; Expr; ForHeaderEnd
                    | ForHeaderInit to Expr
 ForHeaderInit     -> LetState
                    | InitState
+                   | Expr
 ForHeaderEnd      -> IncDecState
                    | InitState
 
@@ -91,7 +92,7 @@ ArgsListTail      -> , ValID ArgsListTail
 OrValue           ->  or |  ||
 AndValue          -> and |  &&
 NotValue          -> not |   !
-CompValue         ->  == |  != |   > |   < |  >= |  <= 
+CompValue         ->  == |  != |   > |   < |  >= |  <=
 AddValue          ->   + |   -
 MultValue         ->   * |   / |   % | mod
 

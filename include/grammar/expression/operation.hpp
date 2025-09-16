@@ -1,5 +1,6 @@
 #pragma once
 #include "expression.hpp"
+#include <sstream>
 
 namespace gram {
     struct ExpressionOperation : Expression {
@@ -7,8 +8,9 @@ namespace gram {
         OperatorType operation;
         Expression* right;
 
-        ExpressionOperation(OperatorType operation, Expression* left, Expression* right)
-            : Expression(get_operation_order(operation)), operation(operation), left(left),
+        ExpressionOperation(OperatorType operation, Expression* left, Expression* right,
+                            Position pos)
+            : Expression(get_operation_order(operation), pos), operation(operation), left(left),
               right(right) {}
 
         static OperatorOrder get_operation_order(OperatorType op) {
@@ -33,6 +35,14 @@ namespace gram {
             else {
                 return OperatorOrder::MULTIPLICATIVE;
             }
+        }
+
+        [[nodiscard]] static std::string tostring(ExpressionOperation* oper) {
+            std::ostringstream out;
+
+            out << "{" << Expression::tostring(oper->left) << " " << op_tostring(oper->operation)
+                << " " << Expression::tostring(oper->right) << "}";
+            return out.str();
         }
     };
 } // namespace gram

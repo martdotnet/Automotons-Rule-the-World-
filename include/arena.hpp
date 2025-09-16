@@ -5,8 +5,6 @@
 #include <memory>
 #include <utility>
 
-// so many comments because I haven't done this before
-
 class Arena {
   private:
     // the buffer

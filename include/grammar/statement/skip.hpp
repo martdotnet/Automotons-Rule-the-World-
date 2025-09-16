@@ -1,11 +1,8 @@
 #pragma once
 #include "statement.hpp"
-#include <stdexcept>
 
 namespace gram {
     struct StmtSkip : Statement {
-        std::string assemble() override {
-            throw std::runtime_error("Not implemented : Skip");
-        }
+        StmtSkip(Pipe<TokenData>& tokens) : Statement(tokens.consume_real_token().pos) {}
     };
-}
+} // namespace gram

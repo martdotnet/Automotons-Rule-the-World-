@@ -1,12 +1,23 @@
 #pragma once
-#include "../grammar.hpp"
+#include "arena.hpp"
+#include "pipe.hpp"
+#include "tokenizer/tokens.hpp"
 #include <string>
 
 namespace gram {
-    struct VarDeclare : Grammar {
+    struct VarDeclare {
         std::string name;
+        Position pos;
 
-        VarDeclare(Arena&, Pipe<TokenData>&);
-        std::string assemble() override;
+        VarDeclare(Arena& arena, Pipe<token::TokenData>& tokens)
+            : pos(tokens.peek_real_token()->pos) {
+            tokens.assert_token(token::TokenType::IDENTIFIER, "an indentifier");
+            auto token = tokens.consume_real_token();
+            name = token.value.value();
+        }
+
+        [[nodiscard]] static std::string tostring(gram::VarDeclare* decl) {
+            return decl->name;
+        }
     };
 } // namespace gram
