@@ -50,7 +50,7 @@ namespace token {
             }
         }
 
-        [[nodiscard]] std::string read_file(const char* path) {
+        [[nodiscard]] std::string read_file(std::string path) {
             std::fstream file(path, std::ios::in);
             std::stringstream stream;
             stream << file.rdbuf();
@@ -257,7 +257,7 @@ namespace token {
         }
 
       public:
-        Tokenizer(std::string contents) : contents(contents) {}
+        Tokenizer(std::string file) : contents(read_file(file)) {}
         Tokenizer(const char* path) : contents(read_file(path)) {}
 
         std::vector<TokenData> parse_buf() {

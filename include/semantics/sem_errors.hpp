@@ -26,99 +26,101 @@ namespace sem {
             UNKNOWN_EXPRESSION,
         };
 
+        SemanticErrors(std::string& file) : ErrorTrackerBase(file) {}
+        SemanticErrors() = delete;
+
         /// errors
-        void error_undefined_id(std::string& file, SymbolInfo*& id) {
+        void error_undefined_id(SymbolInfo*& id) {
             push_error(
-                {file, id->var->pos, sem_error_tostring(ErrorType::UNDEFINED_SYMBOL),
+                {id->var->pos, sem_error_tostring(ErrorType::UNDEFINED_SYMBOL),
                  std::format("Identifier '{}' is used but not initialized.", id->var->name)});
         }
 
-        void error_undefined_id(std::string& file, Identifier*& id) {
-            push_error({file, id->pos, sem_error_tostring(ErrorType::UNDEFINED_SYMBOL),
-                        std::format("Identifier '{}' is used but not initialized.",
-                                    Identifier::tostring(id))});
+        void error_undefined_id(Identifier* id) {
+            push_error(
+                {id->pos, sem_error_tostring(ErrorType::UNDEFINED_SYMBOL),
+                 std::format("Identifier '{}' is used but not initialized.", id->tostring())});
         }
 
-        void error_mismatch_id(std::string& file, SymbolInfo*& id, VarType& expected) {
+        void error_mismatch_id(SymbolInfo*& id, VarType& expected) {
             push_error(
-                {file, id->var->pos, sem_error_tostring(ErrorType::TYPE_MISMATCH),
+                {id->var->pos, sem_error_tostring(ErrorType::TYPE_MISMATCH),
                  std::format("Expected expression type '{}' but resolved Identifier '{}' to '{}'.",
                              VarType::tostring(expected), id->var->name,
                              VarType::tostring(id->type))});
         }
 
-        void error_mismatch_id(std::string& file, Identifier*& id, VarType& expected,
-                               VarType& result) {
+        void error_mismatch_id(Identifier* id, VarType& expected, VarType& result) {
             push_error(
-                {file, id->pos, sem_error_tostring(ErrorType::TYPE_MISMATCH),
+                {id->pos, sem_error_tostring(ErrorType::TYPE_MISMATCH),
                  std::format("Expected expression type '{}' but resolved Identifier '{}' to '{}'.",
-                             VarType::tostring(expected), Identifier::tostring(id),
+                             VarType::tostring(expected), id->tostring(),
                              VarType::tostring(result))});
         }
 
-        void error_unknown_expr(std::string& file, Position& pos, VarType& type, VarType& result) {
-            push_error({file, pos, sem_warn_tostring(WarningType::UNKNOWN_EXPRESSION),
-                        std::format("Resolved expression type to 'unknown'. The expression "
-                                    "contains a value that is unknown.")});
+        void error_unknown_expr(Position& pos, VarType expected, VarType& result) {
+            push_error({pos, sem_warn_tostring(WarningType::UNKNOWN_EXPRESSION),
+                        std::format(
+                            "Resolved expression type to '{}' while expecting '{}'. The expression "
+                            "contains a value that is unknown.",
+                            VarType::tostring(result), VarType::tostring(expected))});
         }
 
-        void error_mismatch_expr(std::string& file, Position& pos, VarType& type, VarType& result) {
+        void error_mismatch_expr(Position& pos, VarType expected, VarType& result) {
             push_error(
-                {file, pos, sem_error_tostring(ErrorType::TYPE_MISMATCH),
+                {pos, sem_error_tostring(ErrorType::TYPE_MISMATCH),
                  std::format("Expected expression type '{}' but resolved expression to '{}'.",
-                             VarType::tostring(type), VarType::tostring(result))});
+                             VarType::tostring(expected), VarType::tostring(result))});
         }
 
-        void error_invalid_operation(std::string& file, Position& pos, std::string&& op_str,
-                                     VarType& try_type) {
-            push_error({file, pos, sem_error_tostring(ErrorType::INVALID_OPERATION),
+        void error_invalid_operation(Position& pos, std::string&& op_str, VarType& try_type) {
+            push_error({pos, sem_error_tostring(ErrorType::INVALID_OPERATION),
                         std::format("Cannot do operation '{}' on type '{}'.", op_str,
                                     VarType::tostring(try_type))});
         }
 
-        void error_invalid_operation(std::string& file, Position& pos, std::string&& op_str,
-                                     VarType& first, VarType& second) {
-            push_error({file, pos, sem_error_tostring(ErrorType::INVALID_OPERATION),
+        void error_invalid_operation(Position& pos, std::string&& op_str, VarType& first,
+                                     VarType& second) {
+            push_error({pos, sem_error_tostring(ErrorType::INVALID_OPERATION),
                         std::format("Cannot do operation '{}' on types '{}' and '{}'.", op_str,
                                     VarType::tostring(first), VarType::tostring(second))});
         }
 
-        void error_undefined_define(std::string& file, ExpressionCall*& caller) {
+        void error_undefined_define(ExpressionCall* caller) {
             push_error(
-                {file, caller->pos, sem_error_tostring(ErrorType::UNDEFINED_SYMBOL),
+                {caller->pos, sem_error_tostring(ErrorType::UNDEFINED_SYMBOL),
                  std::format("Could not find reference to function '{}' with arguments size [{}].",
                              caller->id->var->name, caller->args.size())});
         }
 
-        void error_duplicate_define(std::string& file, FunctionInfo*& def) {
-            push_error({file, def->var->pos, sem_error_tostring(ErrorType::DUPLICATE_DECLARATION),
+        void error_duplicate_define(FunctionInfo*& def) {
+            push_error({def->var->pos, sem_error_tostring(ErrorType::DUPLICATE_DECLARATION),
                         std::format("Function '{}' with arguments size [{}] is already defined.",
                                     def->var->name, def->params.size())});
         }
 
-        void error_duplicate_var(std::string& file, SymbolInfo*& declared, VarDeclare*& new_var) {
+        void error_duplicate_var(SymbolInfo*& declared, VarDeclare*& new_var) {
             push_error(
-                {file, new_var->pos, sem_error_tostring(ErrorType::DUPLICATE_DECLARATION),
+                {new_var->pos, sem_error_tostring(ErrorType::DUPLICATE_DECLARATION),
                  std::format(
                      "Cannot declare variable '{}' twice. Variable '{}' is first seen at ({}).",
                      declared->var->name, declared->var->name, declared->var->pos)});
         }
 
-        void error_invalid_break(std::string& file, BlockScope*& scope, StmtBreak*& brk) {
-            push_error({file, brk->pos, sem_error_tostring(ErrorType::INVALID_CONTROL),
+        void error_invalid_break(BlockScope*& scope, StmtBreak* brk) {
+            push_error({brk->pos, sem_error_tostring(ErrorType::INVALID_CONTROL),
                         std::format("Cannot perform control 'break' in scope type '{}'.",
                                     scope_tostring(scope->type))});
         }
 
-        void error_invalid_skip(std::string& file, BlockScope*& scope, StmtSkip*& skip) {
-            push_error({file, skip->pos, sem_error_tostring(ErrorType::INVALID_CONTROL),
+        void error_invalid_skip(BlockScope*& scope, StmtSkip* skip) {
+            push_error({skip->pos, sem_error_tostring(ErrorType::INVALID_CONTROL),
                         std::format("Cannot perform control 'skip' in a non-loop scope.",
                                     scope_tostring(scope->type))});
         }
 
-        void error_undefined_array_access(std::string& file, Identifier*& id,
-                                          Expression*& error_arr) {
-            push_error({file, error_arr->pos, sem_error_tostring(ErrorType::UNDEFINED_OPERATION),
+        void error_undefined_array_access(Identifier* id, Expression*& error_arr) {
+            push_error({error_arr->pos, sem_error_tostring(ErrorType::UNDEFINED_OPERATION),
                         std::format("In array belonging to var '{}', '[]' operation resolved to "
                                     "expression type 'null'.",
                                     id->var->name)});

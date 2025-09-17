@@ -9,24 +9,11 @@ namespace gram {
         Expression* expr;
         std::variant<Block*, Line*> stmts;
 
-        StmtWhile(Arena& arena, Pipe<TokenData>& tokens)
-            : Statement(tokens.consume_real_token().pos) {
-            expr = Expression::parse_variant(arena, tokens);
+        StmtWhile(TokenContext& ctx);
 
-            if (tokens.is_token(TokenType::COMMA)) {
-                stmts = arena.alloc<Line>(arena, tokens);
-            }
-            else if (tokens.is_token(TokenType::COLON)) {
-                stmts = arena.alloc<Block>(arena, tokens);
-            }
-        }
+        void parse(TokenContext& ctx) override;
+        void semanticize(SemanticContext& ctx) override;
 
-        [[nodiscard]] static std::string tostring(StmtWhile* stmt_while) {
-            BlockLineVisitor visitor;
-            std::string out;
-            out += "while " + Expression::tostring(stmt_while->expr) +
-                   std::visit(visitor, stmt_while->stmts);
-            return out;
-        }
+        [[nodiscard]] std::string tostring() override;
     };
 } // namespace gram

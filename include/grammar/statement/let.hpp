@@ -8,25 +8,11 @@ namespace gram {
         VarDeclare* var;
         Expression* expr;
 
-        StmtLet(Arena& arena, Pipe<TokenData>& tokens)
-            : Statement(tokens.consume_real_token().pos), expr(nullptr) {
-            // id_name
-            var = arena.alloc<VarDeclare>(arena, tokens);
-            // = expr
-            if (tokens.is_token(TokenType::EQUALS)) {
-                tokens.consume_real_token();
-                expr = Expression::parse_variant(arena, tokens);
-            }
-        }
-        [[nodiscard]] static std::string tostring(StmtLet* let) {
-            std::string out;
-            out += "let " + VarDeclare::tostring(let->var);
+        StmtLet(TokenContext& ctx);
 
-            if (let->expr) {
-                out += " = " + Expression::tostring(let->expr);
-            }
+        void parse(TokenContext& ctx) override;
+        void semanticize(SemanticContext& ctx) override;
 
-            return out;
-        }
+        [[nodiscard]] std::string tostring() override;
     };
 } // namespace gram

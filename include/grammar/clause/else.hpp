@@ -7,10 +7,10 @@ namespace gram {
         std::variant<Block*, Line*> stmts;
         Position pos;
 
-        Else(Arena& arena, Pipe<TokenData>& tokens) : pos(tokens.peek_real_token()->pos) {
+        Else(TokenContext& ctx) : pos(ctx.tokens.peek_real_token()->pos) {
             // else (already checked)
-            tokens.consume_real_token();
-            stmts = Block::parse_variant(arena, tokens);
+            ctx.tokens.consume_real_token();
+            stmts = Block::parse_variant(ctx);
         }
     };
 } // namespace gram

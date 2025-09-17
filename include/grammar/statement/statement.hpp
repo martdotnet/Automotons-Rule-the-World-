@@ -1,7 +1,6 @@
 #pragma once
-#include "arena.hpp"
-#include "pipe.hpp"
-#include "tokenizer/tokens.hpp"
+#include "contexts.hpp"
+#include "position.hpp"
 #include <vector>
 
 namespace gram {
@@ -10,12 +9,15 @@ namespace gram {
         Position pos;
 
         Statement(Position pos);
-        virtual ~Statement() = default;
+        Statement() = delete;
 
-        static Statement* parse_variant(Arena&, Pipe<TokenData>&, bool = true);
-        static std::vector<Statement*> parse_multiple(Arena&, Pipe<TokenData>&);
+        virtual void parse(TokenContext&) = 0;
+        virtual void semanticize(SemanticContext&) = 0;
 
-        [[nodiscard]] static std::string tostring(Statement*);
+        static Statement* parse_variant(TokenContext&, bool = true);
+        static std::vector<Statement*> parse_multiple(TokenContext&);
+
+        [[nodiscard]] virtual std::string tostring() = 0;
         [[nodiscard]] static std::string tostring(std::vector<Statement*>, bool = false);
     };
 } // namespace gram

@@ -26,7 +26,7 @@ template <typename T> class PipeBase {
         return buf[index++];
     }
 
-    PipeBase(std::vector<T> buf, size_t index = 0) : buf(std::move(buf)), index(index) {}
+    PipeBase(std::vector<T>& buf, size_t index = 0) : buf(std::move(buf)), index(index) {}
 };
 
 template <typename T> class Pipe : public PipeBase<T> {
@@ -38,7 +38,7 @@ template <typename T> class Pipe : public PipeBase<T> {
 
 template <> class Pipe<token::TokenData> : public PipeBase<token::TokenData> {
   public:
-    Pipe(std::vector<token::TokenData> buf, size_t index = 0)
+    Pipe(std::vector<token::TokenData>& buf, size_t index = 0)
         : PipeBase<token::TokenData>(buf, index) {}
     Pipe(const Pipe&) = delete;
     Pipe& operator=(const Pipe&) = delete;
@@ -103,7 +103,7 @@ template <> class Pipe<std::string> {
 
   public:
     Pipe(std::string buf, size_t lines = 100)
-        : buf(std::move(buf)), ix(0), line_index(0), line_indexes(lines) {}
+        : buf(buf), ix(0), line_index(0), line_indexes(lines) {}
     Pipe(const Pipe&) = delete;
     Pipe& operator=(const Pipe&) = delete;
 

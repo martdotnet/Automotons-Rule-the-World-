@@ -6,14 +6,11 @@ namespace gram {
     struct StmtCall : Statement {
         ExpressionCall* call;
 
-        StmtCall(Arena& arena, Pipe<TokenData>& tokens)
-            : Statement(tokens.consume_real_token().pos) {
-            auto id = arena.alloc<Identifier>(arena, tokens);
-            call = arena.alloc<ExpressionCall>(arena, tokens, id);
-        }
+        StmtCall(TokenContext& ctx);
 
-        [[nodiscard]] static std::string tostring(StmtCall* call) {
-            return "call " + Expression::tostring(call->call);
-        }
+        void parse(TokenContext& ctx) override;
+        void semanticize(SemanticContext& ctx) override;
+
+        [[nodiscard]] std::string tostring() override;
     };
 } // namespace gram

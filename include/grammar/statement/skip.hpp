@@ -3,6 +3,11 @@
 
 namespace gram {
     struct StmtSkip : Statement {
-        StmtSkip(Pipe<TokenData>& tokens) : Statement(tokens.consume_real_token().pos) {}
+        StmtSkip(TokenContext& tokens);
+
+        void parse(TokenContext& ctx) override;
+        void semanticize(SemanticContext& ctx) override;
+
+        [[nodiscard]] std::string tostring() override;
     };
 } // namespace gram

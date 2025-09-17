@@ -10,25 +10,26 @@ namespace gram {
         Position pos;
 
         ElseIf() = delete;
-        ElseIf(Arena& arena, Pipe<TokenData>& tokens) : pos(tokens.peek_real_token()->pos) {
+        ElseIf(TokenContext& ctx) : pos(ctx.tokens.peek_real_token()->pos) {
             // else if (already checked)
-            tokens.consume_real_token();
-            tokens.consume_real_token();
+            ctx.tokens.consume_real_token();
+            ctx.tokens.consume_real_token();
             // get expression
-            expr = Expression::parse_variant(arena, tokens);
+            expr = Expression::parse_variant(ctx);
             // then statements
-            if (tokens.is_token(TokenType::COMMA)) {
-                stmts = arena.alloc<Line>(arena, tokens);
+            if (ctx.tokens.is_token(TokenType::COMMA)) {
+                stmts = ctx.arena.alloc<Line>(ctx);
             }
-            else if (tokens.is_token(TokenType::COLON)) {
-                stmts = arena.alloc<Block>(arena, tokens);
+            else if (ctx.tokens.is_token(TokenType::COLON)) {
+                stmts = ctx.arena.alloc<Block>(ctx);
             }
         }
 
-        static std::vector<ElseIf*> parse_multiple(Arena& arena, Pipe<TokenData>& tokens) {
+        static std::vector<ElseIf*> parse_multiple(TokenContext& ctx) {
             std::vector<ElseIf*> elifs;
-            while (tokens.is_token(TokenType::ELSE, 0) && tokens.is_token(TokenType::IF, 1)) {
-                elifs.push_back(arena.alloc<ElseIf>(arena, tokens));
+            while (ctx.tokens.is_token(TokenType::ELSE, 0) &&
+                   ctx.tokens.is_token(TokenType::IF, 1)) {
+                elifs.push_back(ctx.arena.alloc<ElseIf>(ctx));
             }
 
             return elifs;

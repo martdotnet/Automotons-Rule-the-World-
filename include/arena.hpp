@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <iostream>
 #include <memory>
 #include <utility>
 
@@ -42,10 +43,12 @@ class Arena {
         if (static_cast<std::byte*>(aligned) + sizeof(T) > buf_.get() + alloc_size_) {
             // next is alr allocated
             if (next_) {
+                std::cout << "alloc to next" << std::endl;
                 // we alloc in there instead
                 return next_->alloc<T>(std::forward<Args>(args)...);
             }
             // create next arena and alloc there
+            std::cout << "allocating to next" << std::endl;
             next_ = std::make_unique<Arena>(alloc_size_);
             return next_->alloc<T>(std::forward<Args>(args)...);
         }

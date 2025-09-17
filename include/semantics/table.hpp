@@ -108,7 +108,7 @@ namespace sem {
             return true;
         }
 
-        StmtReturn*& record_return(StmtReturn*& ret) {
+        StmtReturn* record_return(StmtReturn* ret) {
             if (return_type == VarType::UNKNOWN) {
                 throw std::runtime_error("Tried to record a return statement but did not declare "
                                          "return type value first.");
@@ -128,7 +128,7 @@ namespace sem {
             return nullptr;
         }
 
-        StmtBreak*& record_break(StmtBreak*& brk) {
+        StmtBreak* record_break(StmtBreak* brk) {
             breaks[brk->pos] = brk;
             return brk;
         }
@@ -143,7 +143,7 @@ namespace sem {
             return nullptr;
         }
 
-        StmtSkip*& record_skip(StmtSkip*& skip) {
+        StmtSkip* record_skip(StmtSkip* skip) {
             skips[skip->pos] = skip;
             return skip;
         }

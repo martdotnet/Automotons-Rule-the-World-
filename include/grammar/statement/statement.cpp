@@ -4,77 +4,72 @@
 
 gram::Statement::Statement(Position pos) : pos(pos) {}
 
-gram::Statement* gram::Statement::parse_variant(Arena& arena, Pipe<TokenData>& tokens,
-                                                bool consume_nl) {
+gram::Statement* gram::Statement::parse_variant(TokenContext& ctx, bool consume_nl) {
     Statement* stmt;
-    switch (tokens.peek_real_token()->type) {
+    switch (ctx.tokens.peek_real_token()->type) {
         case DEFINE:
-            stmt = arena.alloc<StmtDefine>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtDefine>(ctx);
             break;
         case IF:
-            stmt = arena.alloc<StmtIf>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtIf>(ctx);
             break;
         case FOR:
-            stmt = arena.alloc<StmtFor>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtFor>(ctx);
             break;
         case WHILE:
-            stmt = arena.alloc<StmtWhile>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtWhile>(ctx);
             break;
         case FOREACH:
-            stmt = arena.alloc<StmtForeach>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtForeach>(ctx);
             break;
         case CALL:
-            stmt = arena.alloc<StmtCall>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtCall>(ctx);
             break;
         case BREAK:
-            stmt = arena.alloc<StmtBreak>(tokens);
+            stmt = ctx.arena.alloc<StmtBreak>(ctx);
             break;
         case SKIP:
-            stmt = arena.alloc<StmtSkip>(tokens);
+            stmt = ctx.arena.alloc<StmtSkip>(ctx);
             break;
         case RETURN:
-            stmt = arena.alloc<StmtReturn>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtReturn>(ctx);
             break;
         case LET:
-            stmt = arena.alloc<StmtLet>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtLet>(ctx);
             break;
         case INC:
-            stmt = arena.alloc<StmtInc>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtInc>(ctx);
             break;
         case DEC:
-            stmt = arena.alloc<StmtDec>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtDec>(ctx);
             break;
         case IDENTIFIER:
-            stmt = arena.alloc<StmtInit>(arena, tokens);
+            stmt = ctx.arena.alloc<StmtInit>(ctx);
             break;
         default:
-            tokens.token_error(std::format("Expected statement, but received {}",
-                                           tokens.peek_real_token()->print_type()));
+            ctx.tokens.token_error(std::format("Expected statement, but received {}",
+                                               ctx.tokens.peek_real_token()->print_type()));
     }
-    auto next_t = tokens.peek_real_token();
-    auto next_n = tokens.peek();
-
     // just make sure end of statement has a newline or EOF after
-    if (tokens.peek().has_value()) {
-        tokens.assert_token(TokenType::NEWLINE_CH, "a newline character", false);
+    if (ctx.tokens.peek().has_value()) {
+        ctx.tokens.assert_token(TokenType::NEWLINE_CH, "a newline character", false);
         // we don't need to consume it since peek_real_token() already does that
     }
 
     return stmt;
 }
 
-std::vector<gram::Statement*> gram::Statement::parse_multiple(Arena& arena,
-                                                              Pipe<TokenData>& tokens) {
+std::vector<gram::Statement*> gram::Statement::parse_multiple(TokenContext& ctx) {
     std::vector<Statement*> stmts;
-    while (tokens.peek_real_token().has_value()) {
-        if (tokens.peek_real_token()->type == TokenType::END) {
-            tokens.consume_real_token();
+    while (ctx.tokens.peek_real_token().has_value()) {
+        if (ctx.tokens.peek_real_token()->type == TokenType::END) {
+            ctx.tokens.consume_real_token();
             break;
         }
-        if (tokens.peek_real_token()->type == TokenType::ELSE) {
+        if (ctx.tokens.peek_real_token()->type == TokenType::ELSE) {
             break;
         }
-        auto stmt = parse_variant(arena, tokens);
+        auto stmt = parse_variant(ctx);
         // if null, we just got a newline
         if (stmt) {
             stmts.push_back(stmt);
@@ -83,56 +78,13 @@ std::vector<gram::Statement*> gram::Statement::parse_multiple(Arena& arena,
     return stmts;
 }
 
-std::string gram::Statement::tostring(Statement* stmt) {
-    if (StmtLet* stmt_let = dynamic_cast<StmtLet*>(stmt)) {
-        return StmtLet::tostring(stmt_let);
-    }
-    else if (StmtInit* stmt_init = dynamic_cast<StmtInit*>(stmt)) {
-        return StmtInit::tostring(stmt_init);
-    }
-    else if (StmtInc* stmt_inc = dynamic_cast<StmtInc*>(stmt)) {
-        return StmtInc::tostring(stmt_inc);
-    }
-    else if (StmtDec* stmt_dec = dynamic_cast<StmtDec*>(stmt)) {
-        return StmtDec::tostring(stmt_dec);
-    }
-    else if (StmtIf* stmt_if = dynamic_cast<StmtIf*>(stmt)) {
-        return StmtIf::tostring(stmt_if);
-    }
-    else if (StmtFor* stmt_for = dynamic_cast<StmtFor*>(stmt)) {
-        return StmtFor::tostring(stmt_for);
-    }
-    else if (StmtForeach* stmt_foreach = dynamic_cast<StmtForeach*>(stmt)) {
-        return StmtForeach::tostring(stmt_foreach);
-    }
-    else if (StmtWhile* stmt_while = dynamic_cast<StmtWhile*>(stmt)) {
-        return StmtWhile::tostring(stmt_while);
-    }
-    else if (StmtDefine* stmt_define = dynamic_cast<StmtDefine*>(stmt)) {
-        return StmtDefine::tostring(stmt_define);
-    }
-    else if (StmtCall* stmt_call = dynamic_cast<StmtCall*>(stmt)) {
-        return StmtCall::tostring(stmt_call);
-    }
-    else if (StmtReturn* stmt_return = dynamic_cast<StmtReturn*>(stmt)) {
-        return StmtReturn::tostring(stmt_return);
-    }
-    else if (StmtBreak* stmt_break = dynamic_cast<StmtBreak*>(stmt)) {
-        return "break";
-    }
-    else if (StmtSkip* stmt_skip = dynamic_cast<StmtSkip*>(stmt)) {
-        return "skip";
-    }
-    throw std::invalid_argument("Unimplemented statement argument");
-}
-
 std::string gram::Statement::tostring(std::vector<Statement*> stmts, bool indent) {
     std::ostringstream out;
     for (int i = 0; i < stmts.size(); i++) {
         if (indent) {
             out << "    ";
         }
-        out << Statement::tostring(stmts[i]) << '\n';
+        out << stmts[i]->tostring() << '\n';
     }
     out << "::\n";
     return out.str();

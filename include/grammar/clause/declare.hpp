@@ -1,5 +1,5 @@
 #pragma once
-#include "arena.hpp"
+#include "contexts.hpp"
 #include "pipe.hpp"
 #include "tokenizer/tokens.hpp"
 #include <string>
@@ -9,15 +9,14 @@ namespace gram {
         std::string name;
         Position pos;
 
-        VarDeclare(Arena& arena, Pipe<token::TokenData>& tokens)
-            : pos(tokens.peek_real_token()->pos) {
-            tokens.assert_token(token::TokenType::IDENTIFIER, "an indentifier");
-            auto token = tokens.consume_real_token();
+        VarDeclare(TokenContext& ctx) : pos(ctx.tokens.peek_real_token()->pos) {
+            ctx.tokens.assert_token(token::TokenType::IDENTIFIER, "an indentifier");
+            auto token = ctx.tokens.consume_real_token();
             name = token.value.value();
         }
 
-        [[nodiscard]] static std::string tostring(gram::VarDeclare* decl) {
-            return decl->name;
+        [[nodiscard]] std::string tostring() {
+            return name;
         }
     };
 } // namespace gram
