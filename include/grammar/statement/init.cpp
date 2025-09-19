@@ -7,14 +7,14 @@
 
 using namespace sem;
 
-gram::StmtInit::StmtInit(TokenContext& ctx) : Statement(ctx.tokens.peek_real_token()->pos) {
+gram::StmtInit::StmtInit(TokenContext& ctx) : Statement(ctx.tokens.peek()->pos) {
     parse(ctx);
 }
 
 void gram::StmtInit::parse(TokenContext& ctx) {
     id = ctx.arena.alloc<Identifier>(ctx);
     ctx.tokens.assert_token(TokenType::EQUALS, "'=' sign");
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
     expr = Expression::parse_variant(ctx);
 }
 

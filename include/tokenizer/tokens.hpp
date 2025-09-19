@@ -1,10 +1,11 @@
 #pragma once
 #include "position.hpp"
-#include <iostream>
 #include <optional>
 #include <string>
 
 namespace token {
+    // Token types that can appear in a .mtn file.
+    // Some token types are never in a TokenData object.
     enum TokenType {
         UNKNOWN,
         // Control Logic
@@ -65,12 +66,15 @@ namespace token {
         PAREN_R,
         // IF UPPER IS CHANGED, REFLECT TO OperatorType
         EQUALS,
-        // Special
+        // Whitespace
         NEWLINE_CH,
         SPACE,
         TAB,
+        // Strings
         QUOTE,
         APOST,
+        GRAVE,
+        // comments
         COMMENT,
         MULTILINE_COMMENT,
     };
@@ -85,110 +89,116 @@ namespace token {
 
         const std::string print_type() {
             switch (type) {
-                case TokenType::IF:
-                    return "'if'";
-                case TokenType::ELSE:
-                    return "'else'";
-                case TokenType::FOR:
-                    return "'for'";
-                case TokenType::FOREACH:
-                    return "'foreach'";
-                case TokenType::TO:
-                    return "'to'";
-                case TokenType::IN:
-                    return "'in'";
-                case TokenType::SEMI:
-                    return "';'";
-                case TokenType::WHILE:
-                    return "'while'";
-                case TokenType::DEFINE:
-                    return "'define'";
-                case TokenType::CALL:
-                    return "'call'";
-                case TokenType::COMMA:
-                    return "','";
-                case TokenType::END:
-                    return "'end'";
-                case TokenType::BREAK:
-                    return "'break'";
-                case TokenType::SKIP:
-                    return "'skip'";
-                case TokenType::RETURN:
-                    return "'return'";
-                case TokenType::LET:
-                    return "'let'";
-                case TokenType::IDENTIFIER:
-                    return "'identifier'";
-                case TokenType::LITERAL_NUM:
-                    return "'literal(number)'";
-                case TokenType::LITERAL_STRING:
-                    return "'literal(string)'";
-                case TokenType::TRUE:
-                    return "'true'";
-                case TokenType::FALSE:
-                    return "'false'";
-                case TokenType::BRACK_L:
-                    return "'['";
-                case TokenType::BRACK_R:
-                    return "']'";
-                case TokenType::PERIOD:
-                    return "'.'";
-                case TokenType::INC:
-                    return "'inc'";
-                case TokenType::DEC:
-                    return "'dec'";
-                case TokenType::BY:
-                    return "'by'";
-                case TokenType::OR:
-                    return "'or'";
-                case TokenType::AND:
-                    return "'and'";
-                case TokenType::NOT:
-                    return "'not'";
-                case TokenType::IF_EQ:
-                    return "'=='";
-                case TokenType::IF_NEQ:
-                    return "'!='";
-                case TokenType::IF_GT:
-                    return "'>'";
-                case TokenType::IF_LT:
-                    return "'<'";
-                case TokenType::IF_GTEQ:
-                    return "'>='";
-                case TokenType::IF_LTEQ:
-                    return "'<='";
-                case TokenType::EQUALS:
-                    return "'='";
-                case TokenType::PLUS:
-                    return "'+'";
-                case TokenType::MINUS:
-                    return "'-'";
-                case TokenType::MULT:
-                    return "'*'";
-                case TokenType::DIV:
-                    return "'/'";
-                case TokenType::MOD:
-                    return "'%'";
-                case TokenType::PAREN_L:
-                    return "'('";
-                case TokenType::PAREN_R:
-                    return "')'";
-                case TokenType::NEWLINE_CH:
-                    return "'(newline)'";
-                default:
-                    return "(none)";
+                case IF:
+                    return "if";
+                case ELSE:
+                    return "else";
+                case FOR:
+                    return "for";
+                case FOREACH:
+                    return "foreach";
+                case TO:
+                    return "to";
+                case IN:
+                    return "in";
+                case SEMI:
+                    return ";";
+                case WHILE:
+                    return "while";
+                case DEFINE:
+                    return "define";
+                case CALL:
+                    return "call";
+                case COMMA:
+                    return ",";
+                case END:
+                    return "end";
+                case BREAK:
+                    return "break";
+                case SKIP:
+                    return "skip";
+                case RETURN:
+                    return "return";
+                case LET:
+                    return "let";
+                case IDENTIFIER:
+                    return *value;
+                case LITERAL_NUM:
+                    return std::format("<number>({})", *value);
+                case LITERAL_STRING:
+                    return std::format("<string>('{}')", *value);
+                case TRUE:
+                    return "<boolean>(true)";
+                case FALSE:
+                    return "<boolean>(false)";
+                case BRACK_L:
+                    return "[";
+                case BRACK_R:
+                    return "]";
+                case PERIOD:
+                    return ".";
+                case INC:
+                    return "inc";
+                case DEC:
+                    return "dec";
+                case BY:
+                    return "by";
+                case OR:
+                    return "or";
+                case AND:
+                    return "and";
+                case NOT:
+                    return "not";
+                case IF_EQ:
+                    return "==";
+                case IF_NEQ:
+                    return "!=";
+                case IF_GT:
+                    return ">";
+                case IF_LT:
+                    return "<";
+                case IF_GTEQ:
+                    return ">=";
+                case IF_LTEQ:
+                    return "<=";
+                case EQUALS:
+                    return "=";
+                case PLUS:
+                    return "+";
+                case MINUS:
+                    return "-";
+                case MULT:
+                    return "*";
+                case DIV:
+                    return "/";
+                case MOD:
+                    return "%";
+                case PAREN_L:
+                    return "(";
+                case PAREN_R:
+                    return ")";
+                case NEWLINE_CH:
+                    return "(newline)";
+                case UNKNOWN:
+                    return "<unknown>";
+                case COLON:
+                    return ":";
+                case SPACE:
+                    return " ";
+                case TAB:
+                    return "(tab)";
+                case QUOTE:
+                    return "\"";
+                case APOST:
+                    return "\'";
+                case COMMENT:
+                    return "<comment>";
+                case MULTILINE_COMMENT:
+                    return "<multiline comment>";
+                case GRAVE:
+                    return "`";
             }
-        }
-
-        void print_token() {
-            std::cout << print_type();
-
-            if (value.has_value()) {
-                std::cout << " with " << value.value() << std::endl;
-            }
-            else {
-                std::cout << std::endl;
-            }
+            return "<none>";
         }
     };
 } // namespace token

@@ -7,8 +7,7 @@
 
 using namespace sem;
 
-gram::StmtLet::StmtLet(TokenContext& ctx)
-    : Statement(ctx.tokens.consume_real_token().pos), expr(nullptr) {
+gram::StmtLet::StmtLet(TokenContext& ctx) : Statement(ctx.tokens.consume().pos), expr(nullptr) {
     parse(ctx);
 }
 
@@ -17,7 +16,7 @@ void gram::StmtLet::parse(TokenContext& ctx) {
     var = ctx.arena.alloc<VarDeclare>(ctx);
     // = expr
     if (ctx.tokens.is_token(TokenType::EQUALS)) {
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
         expr = Expression::parse_variant(ctx);
     }
 }

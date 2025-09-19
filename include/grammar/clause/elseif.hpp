@@ -10,10 +10,10 @@ namespace gram {
         Position pos;
 
         ElseIf() = delete;
-        ElseIf(TokenContext& ctx) : pos(ctx.tokens.peek_real_token()->pos) {
+        ElseIf(TokenContext& ctx) : pos(ctx.tokens.peek()->pos) {
             // else if (already checked)
-            ctx.tokens.consume_real_token();
-            ctx.tokens.consume_real_token();
+            ctx.tokens.consume();
+            ctx.tokens.consume();
             // get expression
             expr = Expression::parse_variant(ctx);
             // then statements

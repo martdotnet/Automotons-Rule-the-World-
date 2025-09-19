@@ -7,7 +7,7 @@
 
 using namespace sem;
 
-gram::StmtWhile::StmtWhile(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {
+gram::StmtWhile::StmtWhile(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {
     parse(ctx);
 }
 

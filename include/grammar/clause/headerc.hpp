@@ -7,7 +7,6 @@
 #include "grammar/statement/let.hpp"
 #include <variant>
 
-
 namespace gram {
     struct ForHeaderC {
         std::variant<StmtInit*, StmtLet*> init;
@@ -16,14 +15,14 @@ namespace gram {
 
         ForHeaderC(std::variant<StmtInit*, StmtLet*> init, TokenContext& ctx) : init(init) {
             ctx.tokens.assert_token(TokenType::SEMI, "';'");
-            ctx.tokens.consume_real_token();
+            ctx.tokens.consume();
             expr = Expression::parse_variant(ctx);
             ctx.tokens.assert_token(TokenType::SEMI, "';'");
-            ctx.tokens.consume_real_token();
+            ctx.tokens.consume();
 
             ctx.tokens.assert_has_token(
                 "Expected increment, decrement, or initialization clause in for header");
-            auto token = ctx.tokens.peek_real_token().value();
+            auto token = ctx.tokens.peek().value();
             switch (token.type) {
                 case TokenType::INC: // StmtInc
                     end = ctx.arena.alloc<StmtInc>(ctx);

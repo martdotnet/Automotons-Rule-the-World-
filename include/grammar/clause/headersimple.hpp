@@ -11,7 +11,7 @@ namespace gram {
 
         ForHeaderSimple(std::variant<StmtInit*, StmtLet*> init, TokenContext& ctx) : init(init) {
             // to
-            ctx.tokens.consume_real_token();
+            ctx.tokens.consume();
             // expr
             expr = Expression::parse_variant(ctx);
         }

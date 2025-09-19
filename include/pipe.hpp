@@ -44,35 +44,12 @@ template <> class Pipe<token::TokenData> : public PipeBase<token::TokenData> {
     Pipe& operator=(const Pipe&) = delete;
 
     // always peek before consume
-    token::TokenData consume_real_token() {
-        // must sure buf[index] != newline
-        while (index < buf.size() && buf[index].type == token::TokenType::NEWLINE_CH) {
-            index++;
-        }
-        // return token, inc index
-        return buf[index++];
-    }
-
-    [[nodiscard]] std::optional<token::TokenData> peek_real_token(size_t offset = 0) {
-        size_t extra = 0;
-        while (index + extra < buf.size() &&
-               buf[index + extra].type == token::TokenType::NEWLINE_CH) {
-            extra++;
-        }
-
-        if (index + offset + extra >= buf.size()) return {};
-        return buf[index + offset + extra];
-    }
-
-    bool is_token(token::TokenType type, size_t offset = 0, bool real = true) {
-        if (real)
-            return (peek_real_token(offset).has_value() &&
-                    peek_real_token(offset).value().type == type);
+    bool is_token(token::TokenType type, size_t offset = 0) {
         return (peek(offset).has_value() && peek(offset).value().type == type);
     }
 
-    bool assert_token(token::TokenType type, std::string&& msg, bool real = true) {
-        auto peeked = real ? peek_real_token() : peek();
+    bool assert_token(token::TokenType type, std::string&& msg) {
+        auto peeked = peek();
         if (assert_has_token(std::move(msg)) && peeked->type == type) {
             return true;
         }
@@ -80,9 +57,8 @@ template <> class Pipe<token::TokenData> : public PipeBase<token::TokenData> {
                                              peeked->print_type(), peeked->pos));
     }
 
-    bool assert_has_token(std::string&& msg, bool real = true) {
-        auto peeked = real ? peek_real_token() : peek();
-        if (!peeked.has_value()) {
+    bool assert_has_token(std::string&& msg) {
+        if (!peek().has_value()) {
             throw std::runtime_error(std::format("Expected {}, but was at end of file", msg));
         }
         return true;
@@ -125,6 +101,14 @@ template <> class Pipe<std::string> {
             return {};
         }
         return buf[ix + offset];
+    }
+
+    // peek but multiple
+    [[nodiscard]] std::optional<std::string_view> span(size_t length) {
+        if (ix + length > buf.length()) {
+            return {};
+        }
+        return std::string_view(buf).substr(ix, length);
     }
 
     bool is_char(char c, size_t offset = 0) {

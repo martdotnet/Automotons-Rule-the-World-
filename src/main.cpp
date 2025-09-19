@@ -7,11 +7,11 @@ int main(int argc, char* argv[]) {
     if (argc < 2) {
         throw std::invalid_argument("You need to pass in a .mtn file path");
     }
-    auto file_str = std::string(argv[1]);
 
-    token::Tokenizer izer = token::Tokenizer(file_str);
+    token::Tokenizer izer = token::Tokenizer(argv[1]);
     auto tokens = izer.parse_buf();
 
+    auto file_str = std::string(argv[1]);
     SyntaxTree tree = SyntaxTree(file_str, tokens);
     gram::Program* prog = tree.analyze_tokens();
 

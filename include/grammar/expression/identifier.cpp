@@ -6,8 +6,7 @@
 #include "semantics/table.hpp"
 
 gram::Identifier::Identifier(TokenContext& ctx)
-    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek_real_token()->pos), array_tails(),
-      member(nullptr) {
+    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek()->pos), array_tails(), member(nullptr) {
     parse(ctx);
 }
 
@@ -16,14 +15,14 @@ void gram::Identifier::parse(TokenContext& ctx) {
     var = ctx.arena.alloc<VarDeclare>(ctx);
     // parse array_tails
     while (ctx.tokens.is_token(TokenType::BRACK_L)) {
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
         array_tails.push_back(Expression::parse_variant(ctx));
         ctx.tokens.assert_token(TokenType::BRACK_R, "']' to end array indexer");
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
     }
     // parse member
     if (ctx.tokens.is_token(TokenType::PERIOD)) {
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
         member = ctx.arena.alloc<Identifier>(ctx);
     }
 }

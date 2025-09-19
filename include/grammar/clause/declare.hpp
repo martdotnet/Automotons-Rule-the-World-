@@ -9,9 +9,9 @@ namespace gram {
         std::string name;
         Position pos;
 
-        VarDeclare(TokenContext& ctx) : pos(ctx.tokens.peek_real_token()->pos) {
+        VarDeclare(TokenContext& ctx) : pos(ctx.tokens.peek()->pos) {
             ctx.tokens.assert_token(token::TokenType::IDENTIFIER, "an indentifier");
-            auto token = ctx.tokens.consume_real_token();
+            auto token = ctx.tokens.consume();
             name = token.value.value();
         }
 

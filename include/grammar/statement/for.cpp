@@ -10,7 +10,7 @@
 
 using namespace sem;
 
-gram::StmtFor::StmtFor(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {
+gram::StmtFor::StmtFor(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {
     parse(ctx);
 }
 
@@ -18,12 +18,12 @@ void gram::StmtFor::parse(TokenContext& ctx) {
     bool paren = false;
     if (ctx.tokens.is_token(TokenType::PAREN_L)) {
         paren = true;
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
     }
     // init
     std::variant<StmtInit*, StmtLet*> init;
     ctx.tokens.assert_has_token("an let or initialization clause in for header");
-    auto init_token = ctx.tokens.peek_real_token().value();
+    auto init_token = ctx.tokens.peek().value();
     switch (init_token.type) {
         case TokenType::LET:
             init = ctx.arena.alloc<StmtLet>(ctx);
@@ -37,7 +37,7 @@ void gram::StmtFor::parse(TokenContext& ctx) {
 
     // header
     ctx.tokens.assert_has_token("a ';' or 'to' in for header");
-    auto header_token = ctx.tokens.peek_real_token().value();
+    auto header_token = ctx.tokens.peek().value();
     switch (header_token.type) {
         case TokenType::SEMI:
             header = ctx.arena.alloc<ForHeaderC>(init, ctx);
@@ -51,7 +51,7 @@ void gram::StmtFor::parse(TokenContext& ctx) {
 
     if (paren) {
         ctx.tokens.assert_token(TokenType::PAREN_R, "')' in for header");
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
     }
 
     // stmts

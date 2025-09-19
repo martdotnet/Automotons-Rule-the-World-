@@ -4,9 +4,9 @@
 
 gram::Statement::Statement(Position pos) : pos(pos) {}
 
-gram::Statement* gram::Statement::parse_variant(TokenContext& ctx, bool consume_nl) {
+gram::Statement* gram::Statement::parse_bare_variant(TokenContext& ctx) {
     Statement* stmt;
-    switch (ctx.tokens.peek_real_token()->type) {
+    switch (ctx.tokens.peek()->type) {
         case DEFINE:
             stmt = ctx.arena.alloc<StmtDefine>(ctx);
             break;
@@ -48,12 +48,18 @@ gram::Statement* gram::Statement::parse_variant(TokenContext& ctx, bool consume_
             break;
         default:
             ctx.tokens.token_error(std::format("Expected statement, but received {}",
-                                               ctx.tokens.peek_real_token()->print_type()));
+                                               ctx.tokens.peek()->print_type()));
     }
+    return stmt;
+}
+
+gram::Statement* gram::Statement::parse_variant(TokenContext& ctx) {
+    Statement* stmt = parse_bare_variant(ctx);
+
     // just make sure end of statement has a newline or EOF after
     if (ctx.tokens.peek().has_value()) {
-        ctx.tokens.assert_token(TokenType::NEWLINE_CH, "a newline character", false);
-        // we don't need to consume it since peek_real_token() already does that
+        ctx.tokens.assert_token(TokenType::NEWLINE_CH, "a newline character");
+        ctx.tokens.consume();
     }
 
     return stmt;
@@ -61,12 +67,12 @@ gram::Statement* gram::Statement::parse_variant(TokenContext& ctx, bool consume_
 
 std::vector<gram::Statement*> gram::Statement::parse_multiple(TokenContext& ctx) {
     std::vector<Statement*> stmts;
-    while (ctx.tokens.peek_real_token().has_value()) {
-        if (ctx.tokens.peek_real_token()->type == TokenType::END) {
-            ctx.tokens.consume_real_token();
+    while (ctx.tokens.peek().has_value()) {
+        if (ctx.tokens.peek()->type == TokenType::END) {
+            ctx.tokens.consume();
             break;
         }
-        if (ctx.tokens.peek_real_token()->type == TokenType::ELSE) {
+        if (ctx.tokens.peek()->type == TokenType::ELSE) {
             break;
         }
         auto stmt = parse_variant(ctx);

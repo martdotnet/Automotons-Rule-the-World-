@@ -7,16 +7,16 @@
 
 using namespace sem;
 
-gram::StmtReturn::StmtReturn(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {
+gram::StmtReturn::StmtReturn(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {
     parse(ctx);
 }
 
 void gram::StmtReturn::parse(TokenContext& ctx) {
-    if (!ctx.tokens.peek_real_token().has_value()) {
+    if (!ctx.tokens.peek().has_value()) {
         return;
     }
 
-    switch (ctx.tokens.peek_real_token().value().type) {
+    switch (ctx.tokens.peek().value().type) {
         case TokenType::IDENTIFIER:
         case TokenType::LITERAL_NUM:
         case TokenType::LITERAL_STRING:

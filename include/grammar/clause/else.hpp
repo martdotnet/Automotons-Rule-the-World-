@@ -7,9 +7,7 @@ namespace gram {
         std::variant<Block*, Line*> stmts;
         Position pos;
 
-        Else(TokenContext& ctx) : pos(ctx.tokens.peek_real_token()->pos) {
-            // else (already checked)
-            ctx.tokens.consume_real_token();
+        Else(TokenContext& ctx) : pos(ctx.tokens.consume().pos) {
             stmts = Block::parse_variant(ctx);
         }
     };

@@ -9,7 +9,7 @@
 
 using namespace sem;
 
-gram::StmtForeach::StmtForeach(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {
+gram::StmtForeach::StmtForeach(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {
     parse(ctx);
 }
 
@@ -17,20 +17,20 @@ void gram::StmtForeach::parse(TokenContext& ctx) {
     // optional parentheses
     bool paren = false;
     if (ctx.tokens.is_token(TokenType::PAREN_L)) {
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
         paren = true;
     }
 
     ctx.tokens.assert_token(TokenType::LET, "'let'");
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
     var = ctx.arena.alloc<VarDeclare>(ctx);
     ctx.tokens.assert_token(TokenType::IN, "'in'");
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
     id = ctx.arena.alloc<Identifier>(ctx);
 
     if (paren) {
         ctx.tokens.assert_token(TokenType::PAREN_R, "')'");
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
     }
 
     if (ctx.tokens.is_token(TokenType::COMMA)) {

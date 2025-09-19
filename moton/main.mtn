@@ -1,12 +1,90 @@
-let x = +2
+~ LetState
+let x = 10.2
+let y
 
-x = x * 2
+let x =  `
+    This is a multiline string.
 
-for x = x to 10:
-    call print(x)
+
+    Now lets see if this string is properly tokenized.
+     '~' or any special interrupts should not affect this string type.`
+~ InitState
+x = 5
+arr[0] = 42.0
+
+~ IfState
+if (x > 5): 
+    return x
 ::
 
+~ IfState (comma)
+if (x < 3), return y
 
-define print(h):
-    return h
+~ If + ElseIf + Else
+if (x == 1): 
+    return x 
+else if (x == 2): 
+    return y 
+else: 
+    return z 
 ::
+
+if (x == 1 || sd == 'str' ||
+    x == 2), 
+    asdfasdfa = 3
+
+~ ForState with to
+for (i = 0 to 10): 
+    inc i 
+::
+
+~ ForState with semicolons
+for (let i = 0; i < 10; inc i): 
+    call print(i) 
+::
+
+~ ForeachState
+foreach (let item in arr): 
+    call print(item) 
+::
+
+~ WhileState
+while (x < 100): 
+    x = x + 1 
+::
+
+~ DefineState with params
+define foo(a, b, c): 
+    return a + b + c 
+::
+
+~ DefineState with no params
+define bar(): 
+    return 42 
+::
+
+~ CallState
+call foo(1, 2, 3)
+
+~ ReturnState
+return 0
+
+~ IncDecState
+inc counter
+dec i by 2
+
+~ Expressions
+var = a or b &&
+      x || y &&
+      m and n &&
+      x && y &&
+      not z &&
+      !flag &&
+      1 + 2 - 3 >
+      a * b / c % d mod e &&
+      (x + y) * z <=
+      -f + print(x + y)
+
+~ ValID with nesting
+~ foo.bar.baz
+~ matrix[0][1].value

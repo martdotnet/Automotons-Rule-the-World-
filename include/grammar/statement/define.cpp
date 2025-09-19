@@ -12,7 +12,7 @@
 using namespace sem;
 
 gram::StmtDefine::StmtDefine(TokenContext& ctx)
-    : Statement(ctx.tokens.consume_real_token().pos), params(), stmts() {
+    : Statement(ctx.tokens.consume().pos), params(), stmts() {
     parse(ctx);
 }
 
@@ -20,17 +20,17 @@ void gram::StmtDefine::parse(TokenContext& ctx) {
     var = ctx.arena.alloc<VarDeclare>(ctx);
     // ( params )
     ctx.tokens.assert_token(TokenType::PAREN_L, "'('");
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
     if (ctx.tokens.is_token(TokenType::IDENTIFIER)) {
         params.push_back(ctx.arena.alloc<VarDeclare>(ctx));
         while (ctx.tokens.is_token(TokenType::COMMA)) {
-            ctx.tokens.consume_real_token();
+            ctx.tokens.consume();
             // must be param
             params.push_back(ctx.arena.alloc<VarDeclare>(ctx));
         }
     }
     ctx.tokens.assert_token(TokenType::PAREN_R, "'('");
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
 
     // stmts
     stmts = Block::parse_variant(ctx);

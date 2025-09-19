@@ -4,7 +4,7 @@
 
 using namespace sem;
 
-gram::StmtBreak::StmtBreak(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {}
+gram::StmtBreak::StmtBreak(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {}
 
 // doesn't do anything
 void gram::StmtBreak::parse(TokenContext& ctx) {}

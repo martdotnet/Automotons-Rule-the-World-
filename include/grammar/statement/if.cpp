@@ -6,8 +6,7 @@
 
 using namespace sem;
 
-gram::StmtIf::StmtIf(TokenContext& ctx)
-    : Statement(ctx.tokens.consume_real_token().pos), p_else(nullptr) {
+gram::StmtIf::StmtIf(TokenContext& ctx) : Statement(ctx.tokens.consume().pos), p_else(nullptr) {
     parse(ctx);
 }
 

@@ -2,13 +2,13 @@
 #include "pipe.hpp"
 
 gram::ExpressionNot::ExpressionNot(TokenContext& ctx)
-    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek_real_token()->pos) {
+    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek()->pos) {
     parse(ctx);
 }
 
 void gram::ExpressionNot::parse(TokenContext& ctx) {
     // not
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
     // parse expr prior
     expr = Expression::parse_prior(ctx);
 }

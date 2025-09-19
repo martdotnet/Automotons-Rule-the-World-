@@ -11,9 +11,9 @@ namespace gram {
 
         Line(TokenContext& ctx) {
             // ,
-            ctx.tokens.consume_real_token();
-            // 'false' is there so we don't consume newlines twice
-            stmt = Statement::parse_variant(ctx, false);
+            ctx.tokens.consume();
+            // only consume the statement not newline
+            stmt = Statement::parse_bare_variant(ctx);
         }
     };
 
@@ -22,12 +22,12 @@ namespace gram {
 
         Block(TokenContext& ctx) {
             // :
-            ctx.tokens.consume_real_token();
+            ctx.tokens.consume();
             // if we have 'if [expr]: ::'
             // this is valid
             if (!ctx.tokens.is_token(TokenType::END)) {
-                // the false doesn't call peek_real_token() but peek()
-                ctx.tokens.assert_token(TokenType::NEWLINE_CH, "a newline after ':'", false);
+                ctx.tokens.assert_token(TokenType::NEWLINE_CH, "a newline after ':'");
+                ctx.tokens.consume();
             }
 
             stmts = Statement::parse_multiple(ctx);

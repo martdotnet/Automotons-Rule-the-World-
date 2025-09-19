@@ -14,7 +14,10 @@ namespace gram {
         virtual void parse(TokenContext&) = 0;
         virtual void semanticize(SemanticContext&) = 0;
 
-        static Statement* parse_variant(TokenContext&, bool = true);
+        // no newline check
+        static Statement* parse_bare_variant(TokenContext&);
+        // newline check
+        static Statement* parse_variant(TokenContext&);
         static std::vector<Statement*> parse_multiple(TokenContext&);
 
         [[nodiscard]] virtual std::string tostring() = 0;

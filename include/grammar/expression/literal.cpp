@@ -4,13 +4,13 @@
 #include "pipe.hpp"
 
 gram::Literal::Literal(TokenContext& ctx, LiteralType type)
-    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek_real_token()->pos), type(type) {
+    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek()->pos), type(type) {
     parse(ctx);
 }
 
 void gram::Literal::parse(TokenContext& ctx) {
     // get literal val
-    value = ctx.tokens.consume_real_token().value.value_or("");
+    value = ctx.tokens.consume().value.value_or("");
 }
 
 VarType gram::Literal::resolve(SemanticContext& ctx) {

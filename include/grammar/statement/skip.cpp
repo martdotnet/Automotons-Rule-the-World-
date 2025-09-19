@@ -4,7 +4,7 @@
 
 using namespace sem;
 
-gram::StmtSkip::StmtSkip(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {}
+gram::StmtSkip::StmtSkip(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {}
 
 void gram::StmtSkip::parse(TokenContext& ctx) {
     // does nothing

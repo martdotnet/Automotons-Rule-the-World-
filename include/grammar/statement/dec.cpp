@@ -5,14 +5,14 @@
 #include "semantics/table.hpp"
 #include "statement.hpp"
 
-gram::StmtDec::StmtDec(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {
+gram::StmtDec::StmtDec(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {
     parse(ctx);
 }
 
 void gram::StmtDec::parse(TokenContext& ctx) {
     id = ctx.arena.alloc<Identifier>(ctx);
     if (ctx.tokens.is_token(TokenType::BY)) {
-        ctx.tokens.consume_real_token();
+        ctx.tokens.consume();
         expr = Expression::parse_variant(ctx);
     }
 }

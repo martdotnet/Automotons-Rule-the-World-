@@ -4,7 +4,7 @@
 #include "grammar/expression/identifier.hpp"
 #include "pipe.hpp"
 
-gram::StmtCall::StmtCall(TokenContext& ctx) : Statement(ctx.tokens.consume_real_token().pos) {
+gram::StmtCall::StmtCall(TokenContext& ctx) : Statement(ctx.tokens.consume().pos) {
     parse(ctx);
 }
 

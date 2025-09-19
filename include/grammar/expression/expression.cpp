@@ -33,13 +33,12 @@ std::optional<gram::OperatorType> gram::Expression::get_operator(TokenType token
 
 gram::Expression* gram::Expression::parse_prior(TokenContext& ctx) {
     ctx.tokens.assert_has_token("Expected an expression");
-    auto token = ctx.tokens.peek_real_token().value();
+    auto token = ctx.tokens.peek().value();
 
     if (token.type == TokenType::IDENTIFIER) {
         auto id = ctx.arena.alloc<Identifier>(ctx);
         // check if id holds a function
-        if (ctx.tokens.peek_real_token().has_value() &&
-            ctx.tokens.peek_real_token()->type == TokenType::PAREN_L) {
+        if (ctx.tokens.peek().has_value() && ctx.tokens.peek()->type == TokenType::PAREN_L) {
             return ctx.arena.alloc<ExpressionCall>(ctx, id);
         }
         return id;
@@ -112,14 +111,14 @@ gram::Expression* gram::Expression::parse_variant(TokenContext& ctx) {
     while (true) {
     start_loop:
         // then get operator
-        if (!ctx.tokens.peek_real_token().has_value()) {
+        if (!ctx.tokens.peek().has_value()) {
             break;
         }
-        auto op = get_operator(ctx.tokens.peek_real_token()->type);
+        auto op = get_operator(ctx.tokens.peek()->type);
         if (!op.has_value()) {
             break;
         }
-        auto op_token = ctx.tokens.consume_real_token();
+        auto op_token = ctx.tokens.consume();
         // then another prior required after op
         auto cur_prior = parse_prior(ctx);
         auto order = ExpressionOperation::get_operation_order(*op);

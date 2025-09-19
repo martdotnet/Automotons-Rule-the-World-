@@ -13,9 +13,9 @@ gram::ExpressionCall::ExpressionCall(TokenContext& ctx, Identifier* id)
 void gram::ExpressionCall::parse(TokenContext& ctx) {
     // ( args )
     ctx.tokens.assert_token(TokenType::PAREN_L, "'('");
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
     ctx.tokens.assert_has_token("Expected closing ) for arguments list");
-    switch (ctx.tokens.peek_real_token().value().type) {
+    switch (ctx.tokens.peek().value().type) {
         case TokenType::IDENTIFIER:
         case TokenType::LITERAL_NUM:
         case TokenType::LITERAL_STRING:
@@ -27,7 +27,7 @@ void gram::ExpressionCall::parse(TokenContext& ctx) {
         case TokenType::MINUS:
             args.push_back(Expression::parse_variant(ctx));
             while (ctx.tokens.is_token(TokenType::COMMA)) {
-                ctx.tokens.consume_real_token();
+                ctx.tokens.consume();
                 // must be arg
                 args.push_back(Expression::parse_variant(ctx));
             }
@@ -36,7 +36,7 @@ void gram::ExpressionCall::parse(TokenContext& ctx) {
             break;
     }
     ctx.tokens.assert_token(TokenType::PAREN_R, "')'");
-    ctx.tokens.consume_real_token();
+    ctx.tokens.consume();
 }
 
 VarType gram::ExpressionCall::resolve(SemanticContext& ctx) {

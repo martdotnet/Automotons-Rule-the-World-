@@ -4,13 +4,13 @@
 #include "semantics/sem_errors.hpp"
 
 gram::ExpressionUnary::ExpressionUnary(TokenContext& ctx)
-    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek_real_token()->pos) {
+    : Expression(OperatorOrder::PRIOR, ctx.tokens.peek()->pos) {
     parse(ctx);
 }
 
 void gram::ExpressionUnary::parse(TokenContext& ctx) {
     // '+' or '-'
-    op = Expression::get_operator(ctx.tokens.consume_real_token().type).value();
+    op = Expression::get_operator(ctx.tokens.consume().type).value();
     // expr (should be prior : unary, !, (), lit, id, func())
     expr = Expression::parse_prior(ctx);
 }
